@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantConnect Step by Step | AI for Finance Lab</title>
+<meta name="description" content="Learn algorithmic trading in QuantConnect with ten Python examples by Alejandro Reynoso.">
+<style>
+:root{--navy:#071d35;--blue:#123f68;--ink:#152231;--muted:#607080;--paper:#f7f5ef;--gold:#c9a34c;--gold-soft:#e7d49a;--line:#d9d5ca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+header{background:#fff;border-bottom:2px solid var(--gold)}
+header .wrap{display:flex;justify-content:center;align-items:center;padding:14px 0}
+.lab-brand{display:block;width:min(720px,100%);line-height:0}
+.lab-brand img{display:block;width:100%;height:auto}
+.lab-brand:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.hero{background:linear-gradient(125deg,#071d35,#123f68);color:#fff;padding:68px 0 66px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:510px;height:510px;right:-170px;top:-240px;border:1px solid rgba(231,212,154,.24);border-radius:50%;box-shadow:0 0 0 75px rgba(201,163,76,.045),0 0 0 155px rgba(201,163,76,.024);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font:500 clamp(43px,6.5vw,78px)/1.06 Georgia,serif;letter-spacing:-.025em;margin:0 0 18px;max-width:1050px}
+.hero h1 em{font-style:normal;color:var(--gold-soft)}
+.intro{font:21px/1.55 Georgia,serif;color:#e0e8f0;max-width:920px;margin:0}
+.intro.proficiency{margin-top:17px;font:16px/1.7 Inter,"Segoe UI",Arial,sans-serif;color:#d5e1ed;max-width:920px}
+.journey{padding:47px 0 56px}
+.journey h2{font:500 clamp(27px,3.2vw,40px)/1.16 Georgia,serif;color:var(--navy);margin:0 0 24px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;border:1px solid var(--line);border-top:4px solid var(--gold);padding:26px;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 12px 25px rgba(7,29,53,.08)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.stage{font-size:12px;font-weight:800;letter-spacing:.12em;color:#886b28;text-transform:uppercase}
+.card h3{font:500 clamp(25px,2.6vw,33px)/1.18 Georgia,serif;color:var(--navy);margin:15px 0 10px}
+.subtitle{font:17px/1.45 Georgia,serif;color:var(--blue);margin:0 0 13px}
+.description{font-size:15px;color:#536578;margin:0 0 23px}
+.enter{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:15px;color:var(--navy);font-size:12px;letter-spacing:.055em;font-weight:800;text-transform:uppercase}
+.enter span{font-size:20px;color:#886b28;font-weight:500}
+.disclosure{border-top:1px solid var(--line);padding:32px 0 38px;color:var(--muted);font-size:13px;line-height:1.65}
+.disclosure h2{font:500 24px/1.3 Georgia,serif;color:var(--navy);margin:0 0 15px}
+.disclosure p{max-width:1050px;margin:0 0 12px}
+.disclosure p:last-child{margin-bottom:0}
+.disclosure strong{color:var(--ink)}
+footer{background:#041426;color:#cbd6e0;padding:25px 0;font-size:13px}
+@media(max-width:850px){.cards{grid-template-columns:1fr}.card{padding:23px}.journey{padding:42px 0}.hero{padding:55px 0}.card h3{margin-top:10px}}
+@media(max-width:480px){.wrap{width:calc(100% - 28px)}.hero .intro{font-size:18px}.hero h1{font-size:43px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+.monograph-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:24px;padding:12px 16px;border:1px solid var(--gold);background:var(--gold-soft);color:var(--navy);text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.monograph-link:hover{background:var(--gold)}
+.monograph-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<style>
+.hero .intro{max-width:760px}.secondary{color:white;margin-left:20px;text-underline-offset:5px;font-size:15px}
+.lesson{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:18px;text-decoration:none;color:var(--navy);padding:20px 18px;border-bottom:1px solid var(--line);background:white}
+.lesson:hover,.lesson:focus-visible{background:#fff9e9}.num{font:30px Georgia;color:#896923}.lesson strong{font:23px Georgia}.lesson small{display:block;color:#536578;font-size:15px;margin-top:5px}.code{font:bold 14px monospace;color:var(--blue)}.code small{font:13px Arial;text-align:right}
+.overview{padding-bottom:48px}.overview h2{font:normal 36px Georgia;color:var(--navy);margin:0 0 20px}.lessons{border-top:4px solid var(--gold)}
+details{background:white;border-top:2px solid var(--gold);padding:16px 22px;margin-bottom:12px}summary{cursor:pointer;color:var(--navy);font:23px Georgia}details a{color:var(--blue)}footer a{color:var(--gold-soft)}
+@media(max-width:620px){.lesson{grid-template-columns:32px 1fr;gap:9px;padding:17px 12px;align-items:start}.code{grid-column:2}.code small{display:inline;margin-left:14px}.num{font-size:23px}.lesson strong{font-size:21px}.secondary{display:block;margin:16px 0 0}.hero h1 em{display:block}}
+</style></head><body>
+<header><div class="wrap"><a class="lab-brand" href="https://alexdibol.github.io/ai_finance_lab/" aria-label="AI for Finance Lab home"><img src="logo.webp" width="2048" height="405" alt="University of Cambridge, Judge Business School — AI for Finance Lab"></a></div></header>
+<main>
+<section class="hero"><div class="wrap"><h1>QuantConnect <em>Step by Step</em></h1>
+<p class="intro">Follow a trading idea from the first line of Python to a filled order. Ten lessons take you from buying a single index fund to managing a portfolio of commodity futures.</p>
+<p class="intro proficiency">Alejandro Reynoso &nbsp; · &nbsp; December 2026</p>
+<a class="monograph-link" href="https://drive.google.com/file/d/18A_WyFG3Vc1cp5p4Eoeoa2P5NqctEbh_/view">Read the tutorial (PDF) ↗</a><a class="secondary" href="#examples">Explore the ten examples ↓</a></div></section>
+<section class="journey wrap"><h2>The learning journey</h2><div class="cards">
+<a class="card" href="#start"><span class="stage">Part I</span><h3>Foundations</h3><p class="subtitle">How does LEAN run your code?</p><p class="description">Create a Python project, run your first backtest and trace the events that turn a decision into an order.</p><span class="enter">Run your first backtest<span>↓</span></span></a>
+<a class="card" href="#examples"><span class="stage">Part II</span><h3>Ten strategies</h3><p class="subtitle">How do trading rules change?</p><p class="description">Move from scheduled trades and limit orders to portfolio models, statistical signals and futures contracts.</p><span class="enter">Browse the Python files<span>↓</span></span></a>
+<a class="card" href="#evaluate"><span class="stage">Part III</span><h3>Good habits</h3><p class="subtitle">Can you trust the result?</p><p class="description">Compare each strategy with a benchmark. Look for hidden biases and test how costs affect performance.</p><span class="enter">Review a backtest<span>↓</span></span></a>
+</div></section>
+<section class="overview wrap" id="start"><h2>Your first backtest</h2>
+<p>Create a Python project in <a href="https://www.quantconnect.com/">QuantConnect</a>. Open Lesson 01 below, copy the entire file into the project’s <code>main.py</code> and run the backtest. Compare the time of the first trading decision with the time the order filled. What accounts for the difference?</p>
+<details><summary>Six questions for reading an algorithm</summary><ol><li>What idea does the strategy test?</li><li>Which assets can it trade?</li><li>What event triggers a decision?</li><li>When does it buy, and how much?</li><li>What closes the position?</li><li>What data or conditions must be in place before it can act?</li></ol></details></section>
+<section class="overview wrap" id="examples"><h2>Ten Python examples</h2><p>Each lesson opens a complete algorithm on GitHub. Page numbers refer to the printed pages of the tutorial.</p><div class="lessons">
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/01_LONG_ONLY_ONE_INDEX/QUANTCONNECT/main.py"><span class="num">01</span><span><strong>Long only, one index</strong><small>Buy SPY once and hold it. Use this as the benchmark for later experiments.</small></span><span class="code">main.py ↗<small>Page 35</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/02_SCHEDULED_ORDERS_ONE_STOCK/QUANTCONNECT/main.py"><span class="num">02</span><span><strong>Scheduled orders</strong><small>Use the trading calendar to hold Apple around the turn of each month.</small></span><span class="code">main.py ↗<small>Page 41</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/03_LIMIT_ORDERS_ONE_STOCK/QUANTCONNECT/main.py"><span class="num">03</span><span><strong>Limit orders</strong><small>Bid below the market for IBM, then use the actual fill price to set the exit order.</small></span><span class="code">main.py ↗<small>Page 48</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/04_TECHNICALS_ONE_STOCK/QUANTCONNECT/main.py"><span class="num">04</span><span><strong>Technical indicators for one stock</strong><small>Compare Apple’s 50-day and 200-day averages and use the 14-day RSI to filter entries.</small></span><span class="code">main.py ↗<small>Page 56</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/05_TECHNICALS_SEVERAL_STOCKS/QUANTCONNECT/main.py"><span class="num">05</span><span><strong>Technical indicators for several stocks</strong><small>Filter stocks by trend, rank them by six-month return and equally weight the top three.</small></span><span class="code">main.py ↗<small>Page 63</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/06_CAPITAL_ASSET_PRICING_MODEL/QUANTCONNECT/main.py"><span class="num">06</span><span><strong>Capital asset pricing model</strong><small>Estimate alpha and beta relative to SPY and select up to three stocks with positive estimated alpha.</small></span><span class="code">main.py ↗<small>Page 71</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/07_BLACK_LITTERMAN/QUANTCONNECT/main.py"><span class="num">07</span><span><strong>Black–Litterman</strong><small>Blend a reference portfolio with one view about the relative returns of the strongest and weakest ETFs.</small></span><span class="code">main.py ↗<small>Page 79</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/08_HIDDEN_MARKOV_MODEL/QUANTCONNECT/main.py"><span class="num">08</span><span><strong>Hidden Markov model</strong><small>Refit a two-state model weekly and switch between SPY and cash as the estimated volatility regime changes.</small></span><span class="code">main.py ↗<small>Page 88</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/09_PAIRS_TRADE_COINTEGRATION/QUANTCONNECT/main.py"><span class="num">09</span><span><strong>Pairs trading with cointegration</strong><small>Test Australian and Canadian equity ETFs (EWA and EWC) for cointegration and trade deviations in their spread.</small></span><span class="code">main.py ↗<small>Page 95</small></span></a>
+<a class="lesson" href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/code_files/10_COMMODITY_FUTURES/QUANTCONNECT/main.py"><span class="num">10</span><span><strong>Commodity futures</strong><small>Follow 12-month trends across six commodities, size positions by risk and roll expiring contracts.</small></span><span class="code">main.py ↗<small>Page 103</small></span></a>
+</div></section>
+<section class="overview wrap" id="evaluate"><h2>Can you trust the backtest?</h2><p>Compare the buy-and-hold benchmark in Lesson 01 with the regime model in Lesson 08. If the model reduced drawdown, did it identify turbulent periods or simply spend less time invested? Test a fixed mix of SPY and cash with the same average equity exposure.</p>
+<details><summary>Four checks before drawing conclusions</summary><ul><li><b>Look-ahead bias.</b> Did every decision use only information available at that moment?</li><li><b>Survivorship bias.</b> Would you have selected the same companies at the beginning of the test?</li><li><b>Overfitting.</b> Does the rule hold up on data you set aside before choosing parameters?</li><li><b>Costs.</b> Does the result survive realistic commissions, spreads, slippage and borrowing costs?</li></ul></details></section>
+<section class="disclosure"><div class="wrap"><h2>Authorship, disclosure and accountability</h2>
+<p><strong>AI assistance.</strong> AI tools assisted with drafting, coding and editing. Alejandro Reynoso retains editorial control and full responsibility for the design, pedagogical intent, accuracy and final content of this repository.</p>
+<p><strong>Educational use.</strong> These examples are for teaching and research only and do not constitute investment advice. Backtests are hypothetical and cannot guarantee future results. Trading involves risk of loss.</p>
+<p>Third-party names, trademarks, software and data remain subject to their respective owners’ rights and terms.</p></div></section></main>
+<footer><div class="wrap">Copyright © 2026 Alejandro Reynoso · AI for Finance Lab · <a href="https://github.com/alexdibol/quantconnect_tutorial">GitHub repository</a> · <a href="https://github.com/alexdibol/quantconnect_tutorial/blob/main/LICENSE">MIT License</a></div></footer></body></html>
